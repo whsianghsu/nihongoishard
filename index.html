@@ -211,7 +211,11 @@ function updateQuestionNav(){
  $('question-count').textContent=active?`第 ${questionIndex+1} 題`:'題目導覽';
 }
 function previousQuestion(){if(mode<0||mode>3||questionIndex<=0)return;questionIndex--;restoreQuestion(questionHistory[questionIndex]);}
-function nextQuestionFromNav(){if(pendingMode!==null&&answered&&questionIndex===questionHistory.length-1){const target=pendingMode;pendingMode=null;setMode(target);return;}next()}
+function nextQuestionFromNav(){
+ startTimer();
+ if(pendingMode!==null&&answered&&questionIndex===questionHistory.length-1){const target=pendingMode;pendingMode=null;setMode(target);return;}
+ next();
+}
 function next(){
  if(mode===5){updateQuestionNav();return level()}
  if(mode>3){updateQuestionNav();return song()}
@@ -234,8 +238,21 @@ function setMode(m){pendingMode=null;nextActionButton=null;questionHistory=[];qu
 M.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m+(i<4?' 5′':' 10′');b.onclick=()=>{sec=i*300;clock();setMode(i)};$('stages').append(b)});
 const lb=document.createElement('button');lb.textContent='📊 我的程度';lb.onclick=()=>setMode(5);$('stages').append(lb);
 const clock=()=>$('clock').textContent=String(sec/60|0).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+function startTimer(){
+ if(timer||sec>=1800)return;
+ timer=setInterval(()=>{
+  sec++;clock();
+  const m=Math.min(4,sec/300|0);
+  if(m>mode){pendingMode=Math.max(pendingMode===null?0:pendingMode,m);updatePendingTransition()}
+  if(sec>=1800){
+   clearInterval(timer);timer=0;$('run').textContent='30 分時間到';
+   if(!answered&&pendingMode!==null)updatePendingTransition();
+  }
+ },1000);
+ $('run').textContent='暫停';
+}
 $('prev-question').onclick=previousQuestion;$('next-question').onclick=nextQuestionFromNav;
-$('run').onclick=()=>{if(timer){clearInterval(timer);timer=0}else timer=setInterval(()=>{sec++;clock();const m=Math.min(4,sec/300|0);if(m>mode){pendingMode=Math.max(pendingMode===null?0:pendingMode,m);updatePendingTransition()}if(sec>=1800){clearInterval(timer);timer=0;$('run').textContent='30 分時間到';if(!answered&&pendingMode!==null)updatePendingTransition()}},1000);$('run').textContent=timer?'暫停':'繼續'};
+$('run').onclick=()=>{if(timer){clearInterval(timer);timer=0;$('run').textContent='繼續'}else startTimer()};
 names.forEach((k,i)=>$('topic').add(new Option(k,i)));Object.keys(LC).forEach(l=>$('topic').add(new Option('📘 只練 '+l+' 單字',l)));$('topic').add(new Option('🔁 弱點複習','R'));$('topic').value=ti;$('topic').onchange=e=>{const v=e.target.value;lv=LC[v]||v==='R'?v:'';if(!lv)ti=+v;n=0;questionHistory=[];questionIndex=-1;mode>3?setMode(0):next()};
 $('typing-mode').value=typingMode;$('typing-mode').onchange=e=>{typingMode=e.target.value;store.typingMode=typingMode;save();if(mode===2&&!answered)renderTypingQuestion()};
 $('auto').checked=store.auto!==false;$('auto').onchange=e=>{store.auto=e.target.checked;save();if(!store.auto)speechSynthesis.cancel()};
