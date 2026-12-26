@@ -1,0 +1,43 @@
+# 日文 30 分｜Supabase 雲端版（已填入專案連線資訊）
+
+這份網站已設定你提供的 Supabase Project URL 與公開 publishable key。保留原本練習內容，新增 Email/Password 註冊登入與雲端進度同步。每位登入者的進度存在 `public.user_progress`，並透過 RLS 限制只能讀寫自己的資料。
+
+## 已完成
+- Supabase Project URL 與公開 publishable key 已寫入 `index.html`。
+- 資料表 SQL：`supabase-schema.sql`（你已成功執行，可不必重跑）。
+- 網站不需要建置指令，是純靜態 HTML。
+
+## 1. 上傳到 GitHub
+1. 解壓縮部署 ZIP。
+2. 到 https://github.com/new 建立一個 Repository，例如 `japanese-learning-app`。可設為 Private。
+3. 將資料夾內的 `index.html`、`supabase-schema.sql`、`README.md` 上傳到 Repository 根目錄（不要把整個外層資料夾再包一層）。
+
+## 2. 用 Vercel 發布
+1. 到 https://vercel.com 登入，選擇 Add New → Project。
+2. 連結 GitHub，選擇 `japanese-learning-app` Repository，按 Import。
+3. Framework Preset 選 `Other`。
+4. Build Command 留空；Output Directory 填 `.`（或留空使用預設靜態輸出）。
+5. 按 Deploy，等待部署完成並複製 Vercel 網址（例如 `https://japanese-learning-app-xxxx.vercel.app`）。
+
+## 3. 設定 Supabase 登入回呼網址
+1. 回 Supabase → Authentication → URL Configuration。
+2. Site URL 填入 Vercel 正式網址，例如 `https://你的專案.vercel.app`。
+3. Redirect URLs 也新增同一網址及 `https://你的專案.vercel.app/**`。
+4. 儲存設定。
+
+## 4. 測試
+1. 開啟 Vercel 網址，輸入 Email 和至少 6 碼密碼，按「建立帳號」。
+2. 若啟用 Email confirmation，先到信箱點驗證連結，再回網站登入。
+3. 做幾題練習，確認狀態顯示「已同步」。
+4. 用另一台裝置或無痕視窗登入同一帳號，確認進度載入。
+
+## 安全注意
+- HTML 內只有公開的 Supabase publishable key；這是前端可使用的公開金鑰，資料安全依靠 RLS 政策。
+- 絕對不要把 `service_role` 或 secret key 放進網站、GitHub 或傳給他人。
+- 如果你曾把資料庫密碼或 secret key 貼到公開地方，請立即輪替。
+
+## 使用方式
+- 登入同一帳號可跨手機、平板、電腦同步進度。
+- 練習進度會自動同步，瀏覽器 localStorage 同時保留本機備份。
+- 未登入時仍可練習，但只保存在當前瀏覽器。
+- 首次登入時若雲端尚無資料，會把該瀏覽器原有進度上傳；若雲端已有資料，則以雲端資料為準。
