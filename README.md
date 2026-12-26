@@ -1,6 +1,40 @@
-# 日文 30 分 個人使用ONLY
-- 個人學習使用，絕非商業化用途。
+# 日文 30 分｜Supabase 雲端版（已填入專案連線資訊）
 
+這份網站已設定你提供的 Supabase Project URL 與公開 publishable key。保留原本練習內容，新增 Email/Password 註冊登入與雲端進度同步。每位登入者的進度存在 `public.user_progress`，並透過 RLS 限制只能讀寫自己的資料。
+
+## 已完成
+- Supabase Project URL 與公開 publishable key 已寫入 `index.html`。
+- 資料表 SQL：`supabase-schema.sql`（你已成功執行，可不必重跑）。
+- 網站不需要建置指令，是純靜態 HTML。
+
+## 1. 上傳到 GitHub
+1. 解壓縮部署 ZIP。
+2. 到 https://github.com/new 建立一個 Repository，例如 `japanese-learning-app`。可設為 Private。
+3. 將資料夾內的 `index.html`、`supabase-schema.sql`、`README.md` 上傳到 Repository 根目錄（不要把整個外層資料夾再包一層）。
+
+## 2. 用 Vercel 發布
+1. 到 https://vercel.com 登入，選擇 Add New → Project。
+2. 連結 GitHub，選擇 `japanese-learning-app` Repository，按 Import。
+3. Framework Preset 選 `Other`。
+4. Build Command 留空；Output Directory 填 `.`（或留空使用預設靜態輸出）。
+5. 按 Deploy，等待部署完成並複製 Vercel 網址（例如 `https://japanese-learning-app-xxxx.vercel.app`）。
+
+## 3. 設定 Supabase 登入回呼網址
+1. 回 Supabase → Authentication → URL Configuration。
+2. Site URL 填入 Vercel 正式網址，例如 `https://你的專案.vercel.app`。
+3. Redirect URLs 也新增同一網址及 `https://你的專案.vercel.app/**`。
+4. 儲存設定。
+
+## 4. 測試
+1. 開啟 Vercel 網址，輸入 Email 和至少 6 碼密碼，按「建立帳號」。
+2. 若啟用 Email confirmation，先到信箱點驗證連結，再回網站登入。
+3. 做幾題練習，確認狀態顯示「已同步」。
+4. 用另一台裝置或無痕視窗登入同一帳號，確認進度載入。
+
+## 安全注意
+- HTML 內只有公開的 Supabase publishable key；這是前端可使用的公開金鑰，資料安全依靠 RLS 政策。
+- 絕對不要把 `service_role` 或 secret key 放進網站、GitHub 或傳給他人。
+- 如果你曾把資料庫密碼或 secret key 貼到公開地方，請立即輪替。
 
 ## 使用方式
 - 登入同一帳號可跨手機、平板、電腦同步進度。
@@ -25,8 +59,7 @@
 參考資源：
 - Tatoeba 下載與授權說明：https://tatoeba.org/en/downloads
 - Tatoeba 專案使用條款說明：https://en.wiki.tatoeba.org/articles/show/using-the-tatoeba-corpus
-- Anki Tae-Kims Grammar Guide Anime
-- Anki Core23K Version 3
+
 
 ## 題庫擴充（Tatoeba）
 
@@ -42,8 +75,38 @@
 
 ## 私人日語牌組擴充（2026-12）
 
-- 新增「追加例句｜私人日語牌組（2,066句）」主題，匯入上傳牌組中的 2,066 筆日語例句。
+- 匯入上傳牌組中的 2,066 筆日語例句；這些題目目前已依內容分散整併至 15 個主題，不再額外占用一個獨立主題。
 - 清理繁體中文題目，針對明顯錯譯、羅馬字音譯、中文句意不自然，以及混入原始文法說明的內容進行語境修訂；原本自然且正確的翻譯予以保留。
 - 保留原句刻意未完結的片語形式，避免把教學例句改寫成與原始日文結構不同的完整句子。
-- 新主題沿用既有五選一題型與相似度干擾選項邏輯，優先從同一新增牌組挑選相近句型與詞彙的選項，使難度與原有題庫一致。
+- 匯入題目沿用既有五選一題型與相似度干擾選項邏輯；重新分類後，單一主題的題目與干擾選項均以該主題題庫為基礎。
 - 原始牌組中的英文補充筆記與課程說明並未當作中文測驗題目匯入，避免將英文文法講義直接混入中日翻譯練習。
+
+
+## 主題整併與題數平衡（2026-12）
+
+- 將內建 35 個主題整併為 15 個主題，重新分配所有 8,120 題，原有題目與譯文均保留。
+- 每個主題約 541–542 題；題數直接顯示在主題選單。
+- 選擇單一主題時，出題與五選一干擾選項都使用該主題的題庫。
+- 原先瀏覽器工作階段若記錄了舊主題索引，會安全地回到「綜合主題」，避免整併後索引錯位。
+- 之後匯入的個人牌組會併入「行動句型與綜合表達」，不會額外增加第 16 個主題。
+
+主題題數：
+
+| 主題 | 題數 |
+|---|---:|
+| 日常交流與自我介紹 | 542 |
+| 人際關係與家庭 | 542 |
+| 情緒感受與意見 | 542 |
+| 居家生活與日常活動 | 542 |
+| 飲食料理與餐廳 | 542 |
+| 購物消費與金錢 | 541 |
+| 交通移動與旅行 | 541 |
+| 住宿預約與場所位置 | 541 |
+| 工作職場與商務 | 541 |
+| 學習教育與語言 | 541 |
+| 日常實用資訊與生活表達 | 541 |
+| 健康醫療與身體 | 541 |
+| 天氣自然與環境 | 541 |
+| 社會公共服務與文化 | 541 |
+| 行動句型與綜合表達 | 541 |
+| **總計** | **8,120** |
